@@ -1,0 +1,117 @@
+# .htaccess - generated recommendations for Mohphret Technologies LLP
+# Place this file in the project root (c:\xampp\htdocs\MTech)
+# Review and adjust rules below to match your deployment (RewriteBase, domain, HTTPS)
+
+########################################
+# Basic security
+########################################
+# Disable directory listing
+Options -Indexes
+
+# Protect common sensitive files
+<FilesMatch "^(config\.php|\.env|composer\.json|package-lock\.json|README(\.md)?|\.gitignore)$">
+    Require all denied
+</FilesMatch>
+
+# Deny access to .ini and .log files
+<FilesMatch "\.(ini|log)$">
+    Require all denied
+</FilesMatch>
+
+########################################
+# Rewrite engine / Pretty URLs
+########################################
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # If your site is served from a subfolder (for example http://localhost/MTech/),
+    # set RewriteBase accordingly by uncommenting and adjusting the line below.
+    # Setting RewriteBase helps resolve relative asset paths (e.g. "assets/main.css") when using pretty URLs.
+    RewriteBase /MTech/
+
+    # --- Important: do not rewrite static asset folders ---
+    # This prevents CSS/JS/images/fonts from being rewritten by the PHP extension rules.
+    RewriteRule ^(assets|asset|css|js|images|img|uploads|fonts|vendor|static|icons)/ - [L,NC]
+
+    # Externally redirect direct .php requests to extensionless URL (optional)
+    # Uncomment the next two lines to enable 301 redirects from /file.php -> /file
+    # RewriteCond %{THE_REQUEST} "\s/([^.]+)\.php[?\s]" [NC]
+    # RewriteRule ^ %1 [R=301,L]
+
+    # Internally rewrite extensionless requests to existing .php files
+    # Example: request /service-details -> serve /service-details.php if it exists
+    
+    # Pretty URLs for blog posts: /blog/your-slug  or /blogs/your-slug
+    # Rewrite to blog-details.php?slug=your-slug
+    RewriteRule ^(?:blog|blogs)/([A-Za-z0-9\-]+)/?$ blog-details.php?slug=$1 [L,QSA]
+
+    # Pretty URLs for service details: /service/your-slug -> service-details.php?slug=your-slug
+    RewriteRule ^service/([A-Za-z0-9\-]+)/?$ service-details.php?slug=$1 [L,QSA]
+
+    # Pretty URLs for service categories: /services/category/your-slug -> services-category.php?slug=your-slug
+    RewriteRule ^services/([A-Za-z0-9\-]+)/?$ services-category.php?slug=$1 [L,QSA]
+
+    # Optional: Redirect the old query-style URLs to pretty URLs to avoid duplicate content
+    # Uncomment the following block to enable a 301 redirect from blog-details.php?slug=your-slug -> /blog/your-slug
+    # This uses THE_REQUEST to only redirect the original browser request (prevents loop with internal rewrites)
+    # RewriteCond %{THE_REQUEST} \s/+(?:blog-details\.php)\?slug=([A-Za-z0-9\-]+) [NC]
+    # RewriteRule ^ /blog/%1? [R=301,L]
+
+    # Optional: Redirect old service detail query URL to pretty URL
+    # RewriteCond %{THE_REQUEST} \s/+(?:service-details\.php)\?slug=([A-Za-z0-9\-]+) [NC]
+    # RewriteRule ^ /service/%1? [R=301,L]
+
+    # Optional: Redirect old services-category query URL to pretty URL
+    # RewriteCond %{THE_REQUEST} \s/+(?:services-category\.php)\?slug=([A-Za-z0-9\-]+) [NC]
+    # RewriteRule ^ /services/category/%1? [R=301,L]
+
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME}\.php -f
+    RewriteRule ^(.*)$ $1.php [L]
+
+    # Prevent direct access to php files inside uploads folder (block execution)
+    RewriteRule ^uploads/.*\.(php|phtml|phar)$ - [F,L]
+</IfModule>
+
+########################################
+# Disable script execution in uploads (double-safety)
+########################################
+# Blocks execution of PHP in uploads path for Apache with mod_php
+<IfModule mod_php.c>
+    <FilesMatch "^uploads/.*\.(php|phtml|phar)$">
+        php_flag engine off
+    </FilesMatch>
+</IfModule>
+
+########################################
+# Caching / Compression (optional)
+########################################
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresDefault "access plus 1 month"
+    ExpiresByType text/html "access plus 0 seconds"
+    ExpiresByType text/css "access plus 1 month"
+    ExpiresByType application/javascript "access plus 1 month"
+    ExpiresByType image/jpeg "access plus 1 month"
+    ExpiresByType image/png "access plus 1 month"
+    ExpiresByType image/svg+xml "access plus 1 month"
+</IfModule>
+
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/plain text/html text/xml text/css application/javascript application/json
+</IfModule>
+
+########################################
+# Enforce HTTPS (optional)
+########################################
+# To force HTTPS, uncomment and adjust the rule below. Ensure you have SSL enabled.
+# <IfModule mod_rewrite.c>
+#   RewriteEngine On
+#   RewriteCond %{HTTPS} !=on
+#   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+# </IfModule>
+
+########################################
+# End of .htaccess
+########################################
